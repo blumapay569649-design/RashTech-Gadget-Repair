@@ -1,0 +1,1 @@
+<div class="rt-empty d-flex flex-column align-items-center gap-2"><span class="rt-empty-icon"><i class="bi bi-inbox"></i></span><div>{{ $slot }}</div></div>

@@ -1,0 +1,65 @@
+# Render Blueprint: web app + free Postgres database.
+# Free Postgres expires 30 days after it is created.
+services:
+  - type: web
+    name: rashtech-gadget-repair
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: "RashTech Gadget Repair"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # Paste the output of: php artisan key:generate --show
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: rashtech-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: APP_LOCALE
+        value: en
+      # Render Free blocks SMTP ports 25, 465 and 587. Mailjet accepts SMTP
+      # on port 2525, so the app sends mail through Mailjet. Paste the Mailjet
+      # API key and secret key when Render asks for them.
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: in-v3.mailjet.com
+      - key: MAIL_PORT
+        value: "2525"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: rashtech.notifications@gmail.com
+      - key: MAIL_FROM_NAME
+        value: RashTech
+
+databases:
+  - name: rashtech-db
+    databaseName: rashtech
+    user: rashtech
+    plan: free
+    region: singapore
